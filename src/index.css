@@ -11,7 +11,7 @@
   --mf-accent-text: #ffffff;
   --mf-canvas-bg: #f8fafc;
   --mf-pattern-color: #cbd5e1;
-  --mf-font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --mf-font-family: "Iansui", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
 }
 
 html[data-color-scheme="light"] {
@@ -36,6 +36,14 @@ body {
   color: var(--mf-text);
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
+}
+
+button,
+input,
+textarea,
+select,
+dialog {
+  font-family: var(--mf-font-family);
 }
 
 /* Native dialog scroll containment per Modern Web Guidance */

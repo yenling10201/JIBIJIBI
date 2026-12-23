@@ -55,7 +55,7 @@ export const MIND_THEMES: Record<MindTheme, ThemePalette> = {
     selectedRing: '#2563eb',
     branchColors: ['#2563eb', '#0d9488', '#7c3aed', '#ea580c', '#db2777', '#059669'],
     edgeStyle: 'smooth',
-    fontFamily: '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif',
+    fontFamily: '"Iansui", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif',
     nodeRadius: 14,
   },
   notebook: {
@@ -83,7 +83,7 @@ export const MIND_THEMES: Record<MindTheme, ThemePalette> = {
     selectedRing: '#b45309',
     branchColors: ['#c25934', '#4d7c0f', '#b45309', '#0f766e', '#9d174d', '#6d28d9'],
     edgeStyle: 'sketch',
-    fontFamily: '"Noto Serif TC", "Hiragino Mincho ProN", "PMingLiU", Georgia, serif',
+    fontFamily: '"Iansui", "Noto Serif TC", "Hiragino Mincho ProN", "PMingLiU", Georgia, serif',
     nodeRadius: 18,
   },
   tech: {
@@ -111,7 +111,7 @@ export const MIND_THEMES: Record<MindTheme, ThemePalette> = {
     selectedRing: '#22d3ee',
     branchColors: ['#22d3ee', '#a78bfa', '#34d399', '#fbbf24', '#f472b6', '#60a5fa'],
     edgeStyle: 'glow',
-    fontFamily: '"Noto Sans TC", "JetBrains Mono", system-ui, sans-serif',
+    fontFamily: '"Iansui", "Noto Sans TC", "JetBrains Mono", system-ui, sans-serif',
     nodeRadius: 12,
   },
   business: {
@@ -139,7 +139,7 @@ export const MIND_THEMES: Record<MindTheme, ThemePalette> = {
     selectedRing: '#1d4ed8',
     branchColors: ['#1d4ed8', '#b91c1c', '#047857', '#6d28d9', '#b45309', '#0f766e'],
     edgeStyle: 'sharp',
-    fontFamily: '"Noto Sans TC", "PingFang TC", system-ui, sans-serif',
+    fontFamily: '"Iansui", "Noto Sans TC", "PingFang TC", system-ui, sans-serif',
     nodeRadius: 6,
   },
 };
