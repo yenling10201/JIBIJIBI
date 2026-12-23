@@ -1,0 +1,64 @@
+{
+  "entities": {
+    "MindMap": {
+      "title": "MindMap",
+      "description": "A user-owned mind map document with serialized radial node tree and visual theme.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the mind map owner.",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the mind map.",
+          "maxLength": 120
+        },
+        "theme": {
+          "type": "string",
+          "description": "Visual theme identifier: minimal, notebook, tech, or business.",
+          "pattern": "^(minimal|notebook|tech|business)$"
+        },
+        "rootId": {
+          "type": "string",
+          "description": "Identifier of the central root node.",
+          "maxLength": 64
+        },
+        "nodeCount": {
+          "type": "integer",
+          "description": "Total number of nodes in the mind map (1..300)."
+        },
+        "nodesJson": {
+          "type": "string",
+          "description": "JSON-serialized map of nodes including hierarchy, notes, tags, priority, emoji, link, compressed image, color, and font size.",
+          "maxLength": 700000
+        },
+        "createdAt": {
+          "type": "integer",
+          "description": "Creation timestamp in epoch milliseconds."
+        },
+        "updatedAt": {
+          "type": "integer",
+          "description": "Last update timestamp in epoch milliseconds."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "theme",
+        "rootId",
+        "nodeCount",
+        "nodesJson",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/mindmaps/{mapId}": {
+      "schema": "MindMap",
+      "description": "Top-level collection of user-owned mind maps filtered by ownerId."
+    }
+  }
+}

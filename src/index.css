@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --mf-surface: #ffffff;
+  --mf-surface-muted: #f1f5f9;
+  --mf-border: #e2e8f0;
+  --mf-text: #0f172a;
+  --mf-text-muted: #475569;
+  --mf-accent: #2563eb;
+  --mf-accent-text: #ffffff;
+  --mf-canvas-bg: #f8fafc;
+  --mf-pattern-color: #cbd5e1;
+  --mf-font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+
+html[data-color-scheme="light"] {
+  color-scheme: light;
+}
+
+html[data-color-scheme="dark"] {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--mf-font-family);
+  background-color: var(--mf-canvas-bg);
+  color: var(--mf-text);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* Native dialog scroll containment per Modern Web Guidance */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.mf-canvas-dots {
+  background-color: var(--mf-canvas-bg);
+  background-image: radial-gradient(var(--mf-pattern-color) 1.25px, transparent 1.25px);
+  background-size: 24px 24px;
+}
+
+.mf-canvas-lined {
+  background-color: var(--mf-canvas-bg);
+  background-image:
+    linear-gradient(to bottom, transparent 31px, var(--mf-pattern-color) 31px),
+    linear-gradient(to right, rgba(217, 119, 6, 0.08) 1px, transparent 1px);
+  background-size: 100% 32px, 32px 32px;
+}
+
+.mf-canvas-grid {
+  background-color: var(--mf-canvas-bg);
+  background-image:
+    linear-gradient(to right, var(--mf-pattern-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--mf-pattern-color) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.mf-canvas-clean {
+  background-color: var(--mf-canvas-bg);
+}
+
+.mf-node-notebook {
+  box-shadow: 3px 3px 0px rgba(120, 82, 48, 0.2);
+}
+
+.mf-node-tech {
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.16), 0 8px 24px rgba(2, 6, 23, 0.55);
+}
+
+.mf-node-minimal {
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.07);
+}
+
+.mf-node-business {
+  box-shadow: 0 2px 0 rgba(3, 7, 18, 0.9);
+}
+
+.mf-edge-glow {
+  filter: drop-shadow(0 0 4px rgba(34, 211, 238, 0.45));
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--mf-accent);
+  outline-offset: 2px;
+}

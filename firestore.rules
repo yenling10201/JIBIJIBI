@@ -1,0 +1,174 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Application: MindFlow (JIBIJIBI)
+//
+// Collection: /mindmaps/{mapId}
+// Document ID: mapId (string, 1..128 chars, alphanumeric / underscore / hyphen)
+// Fields:
+//   - ownerId: string (required, immutable, 1..128 chars)
+//       Firebase Auth UID of the mind map owner. Must match request.auth.uid.
+//   - title: string (required, 1..120 chars)
+//       Display title of the mind map.
+//   - theme: string (required, enum: 'minimal' | 'notebook' | 'tech' | 'business')
+//       Visual theme identifier.
+//   - rootId: string (required, 1..64 chars)
+//       Identifier of the central root node.
+//   - nodeCount: int (required, 1..300)
+//       Total number of nodes in the mind map.
+//   - nodesJson: string (required, 2..700000 chars)
+//       JSON-serialized node map including hierarchy, notes, tags, priority,
+//       emoji, link, compressed image data URL, color, and font size.
+//   - createdAt: int (required, immutable, > 0)
+//       Creation timestamp in epoch milliseconds.
+//   - updatedAt: int (required, >= createdAt, monotonic on update)
+//       Last update timestamp in epoch milliseconds.
+//
+// ===============================================================
+// Access Matrix
+// ===============================================================
+//
+// Path                 | Unauthenticated | Signed-in Non-Owner | Signed-in Owner
+// ---------------------|-----------------|---------------------|-------------------------------
+// /mindmaps/{mapId}    |                 |                     |
+//   get                | DENY            | DENY                | ALLOW (ownerId == auth.uid)
+//   list               | DENY            | DENY                | ALLOW (where ownerId == uid)
+//   create             | DENY            | DENY                | ALLOW (valid schema + ownerId)
+//   update             | DENY            | DENY                | ALLOW (valid schema + immutable ownerId/createdAt + updatedAt monotonic)
+//   delete             | DENY            | DENY                | ALLOW (ownerId == auth.uid)
+// /{document=**}       | DENY            | DENY                | DENY (default deny)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is from an authenticated Firebase Auth user.
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user matches a given UID.
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if the authenticated user owns the existing document via ownerId.
+    function isDocOwner() {
+      return isOwner(resource.data.ownerId);
+    }
+
+    // Verify the incoming document's ownerId matches the authenticated user.
+    function ownerIdMatchesAuth() {
+      return isOwner(request.resource.data.ownerId);
+    }
+
+    // Validate that all required fields exist on the document.
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only allowed fields (no schema pollution).
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Ensure specified immutable fields are not added, removed, or modified on update.
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate mind map document ID length and safe character set.
+    function isValidMapId(mapId) {
+      return mapId is string &&
+        mapId.size() >= 1 &&
+        mapId.size() <= 128 &&
+        mapId.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    // Strictly validate MindMap schema, field types, enum values, and size bounds.
+    // Must be called on both create and update to prevent update bypasses.
+    function isValidMindMap(data) {
+      return hasRequiredFields(data, [
+          'ownerId',
+          'title',
+          'theme',
+          'rootId',
+          'nodeCount',
+          'nodesJson',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        hasOnlyAllowedFields(data, [
+          'ownerId',
+          'title',
+          'theme',
+          'rootId',
+          'nodeCount',
+          'nodesJson',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.ownerId is string &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128 &&
+        data.title is string &&
+        data.title.size() >= 1 &&
+        data.title.size() <= 120 &&
+        data.theme in ['minimal', 'notebook', 'tech', 'business'] &&
+        data.rootId is string &&
+        data.rootId.size() >= 1 &&
+        data.rootId.size() <= 64 &&
+        data.nodeCount is int &&
+        data.nodeCount >= 1 &&
+        data.nodeCount <= 300 &&
+        data.nodesJson is string &&
+        data.nodesJson.size() >= 2 &&
+        data.nodesJson.size() <= 700000 &&
+        data.createdAt is int &&
+        data.createdAt > 0 &&
+        data.updatedAt is int &&
+        data.updatedAt >= data.createdAt;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // User-owned mind maps. Client lists via where('ownerId', '==', uid).
+    match /mindmaps/{mapId} {
+      allow get, list: if isDocOwner();
+
+      allow create: if isAuthenticated() &&
+        isValidMapId(mapId) &&
+        isValidMindMap(request.resource.data) &&
+        ownerIdMatchesAuth();
+
+      allow update: if isDocOwner() &&
+        isValidMapId(mapId) &&
+        isValidMindMap(request.resource.data) &&
+        areImmutableFieldsUnchanged(['ownerId', 'createdAt']) &&
+        ownerIdMatchesAuth() &&
+        resource.data.updatedAt is int &&
+        request.resource.data.updatedAt >= resource.data.updatedAt;
+
+      allow delete: if isDocOwner();
+    }
+
+    // Default deny for all other collections and subcollections.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
